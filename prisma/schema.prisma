@@ -1,0 +1,43 @@
+// Prisma Schema for Finance Dashboard Backend
+// Note: SQLite does not support native enums.
+// Enums are enforced at the application layer via Zod validation.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  // Role values: VIEWER | ANALYST | ADMIN
+  role      String   @default("VIEWER")
+  // Status values: ACTIVE | INACTIVE
+  status    String   @default("ACTIVE")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  records FinancialRecord[] @relation("CreatedByUser")
+}
+
+model FinancialRecord {
+  id        String   @id @default(uuid())
+  amount    Float
+  // type values: INCOME | EXPENSE
+  type      String
+  category  String
+  date      DateTime
+  notes     String?
+  isDeleted Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdById String
+  createdBy   User   @relation("CreatedByUser", fields: [createdById], references: [id])
+}
